@@ -133,6 +133,25 @@ npm run build
 
 ---
 
+## Live Deployment (MongoDB Atlas + Render)
+
+Because ShelfLife runs a persistent `node-cron` pricing ticker and Server-Sent Events (`GET /api/stream`), deploy it as a persistent Node web service (rather than stateless serverless functions). A [render.yaml](render.yaml) blueprint is included so Express serves both `/api/*` and the built React SPA (`client/dist`) from a single URL.
+
+1. **Create a free MongoDB Atlas cluster** (https://www.mongodb.com/atlas):
+   - Create an M0 free cluster and a database user, allow network access (`0.0.0.0/0` for Render), and copy the `mongodb+srv://...` connection string (this also enables real **MongoDB Change Streams**).
+2. **Deploy on Render** (https://render.com):
+   - Create a **New + → Blueprint** (or **Web Service**) connected to your GitHub repo `prathvin-devadiga/Food-life`.
+   - Build Command: `npm run build:prod`
+   - Start Command: `npm start`
+   - Environment Variables:
+     - `NODE_ENV=production`
+     - `MONGODB_URI=<your-atlas-connection-string>` (or leave blank to run in zero-setup in-memory demo mode)
+     - `JWT_SECRET=<random-long-secret>`
+     - `SEED_DEMO=true` (seeds the 3 demo accounts and 6 items once on an empty database)
+   - Health Check Path: `/api/health`
+
+---
+
 ## API Reference
 
 | Method | Route | Access | Purpose |

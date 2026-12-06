@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "concurrently -n \"SERVER,CLIENT\" -c \"green,cyan\" \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "build": "npm --prefix client run build",
+    "build:prod": "npm --prefix server install && npm --prefix client install && npm --prefix client run build",
     "test": "npm --prefix server test",
     "start": "npm --prefix server start"
   },

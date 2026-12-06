@@ -1,6 +1,12 @@
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
 
 import authRoutes from './routes/auth.js';
 import itemRoutes from './routes/items.js';
@@ -14,7 +20,11 @@ import { isUsingMemoryServer } from './config/db.js';
 export function createApp() {
   const app = express();
 
-  app.use(cors());
+  app.use(
+    cors({
+      origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true,
+    })
+  );
   app.use(express.json());
 
   app.get('/api/health', (req, res) => {
@@ -66,6 +76,17 @@ export function createApp() {
   app.use('/api/*', (req, res) => {
     res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
   });
+
+  // Serve built React SPA in production when client/dist exists
+  if (
+    process.env.NODE_ENV === 'production' &&
+    fs.existsSync(path.join(CLIENT_DIST, 'index.html'))
+  ) {
+    app.use(express.static(CLIENT_DIST));
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(CLIENT_DIST, 'index.html'));
+    });
+  }
 
   // Centralized error handler — every error returns { message: "..." }
   // eslint-disable-next-line no-unused-vars
